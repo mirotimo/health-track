@@ -203,6 +203,9 @@
     avg30d: '30-day avg',
     glucoseChartTitle: 'Glucose Trend (mg/L)',
     targetRangeLabel: 'Target range: {min}–{max} mg/L',
+    editRangeBtn: 'Edit',
+    saveRangeBtn: 'Update Range',
+    rangeSavedToast: 'Target range updated',
     glucoseHistoryTitle: 'Glucose History',
 
     // Security & Settings
@@ -476,6 +479,9 @@
     avg30d: 'Moy. 30j',
     glucoseChartTitle: 'Évolution de la glycémie (mg/L)',
     targetRangeLabel: 'Plage cible : {min}–{max} mg/L',
+    editRangeBtn: 'Modifier',
+    saveRangeBtn: 'Mettre à jour',
+    rangeSavedToast: 'Plage cible mise à jour',
     glucoseHistoryTitle: 'Historique glycémie',
 
     // Security & Settings

@@ -70,6 +70,7 @@
     customModelA: { ...DEFAULT_DEMO_A },
     customModelB: { ...DEFAULT_DEMO_B },
     slidersTarget: 'A',
+    editingGlucoseRange: false,
     locked: false,
     encryptionEnabled: false,
     persisted: false,
@@ -78,8 +79,8 @@
     preferences: {
       reminderDay: 1,
       reminderTime: '17:00',
-      glucoseMin: 700,
-      glucoseMax: 1000,
+      glucoseMin: 900,
+      glucoseMax: 1100,
       heightCm: 175,
       browserNotifEnabled: false,
       lastNotifiedKey: ''
@@ -1329,8 +1330,8 @@
     const latest = state.glucose[0] || null;
     const avg7 = avgSinceDays(state.glucose, 7);
     const avg30 = avgSinceDays(state.glucose, 30);
-    const minT = Number(state.preferences.glucoseMin) || 700;
-    const maxT = Number(state.preferences.glucoseMax) || 1000;
+    const minT = Number(state.preferences.glucoseMin) || 900;
+    const maxT = Number(state.preferences.glucoseMax) || 1100;
     const chartPoints = [...state.glucose].reverse();
 
     const historyHtml = state.glucose.length
@@ -1377,8 +1378,28 @@
       <div class="card stack">
         <div class="row-between wrap">
           <h3 class="card-title">${escapeHtml(t('glucoseChartTitle'))}</h3>
-          <span class="badge badge-teal">${escapeHtml(t('targetRangeLabel', { min: minT, max: maxT }))}</span>
+          <button type="button" id="toggleGlucRangeBtn" class="badge badge-teal" style="border: 1px solid #99f6e4; cursor: pointer;">
+            ${escapeHtml(t('targetRangeLabel', { min: minT, max: maxT }))} · ${escapeHtml(t('editRangeBtn'))}
+          </button>
         </div>
+        ${state.editingGlucoseRange ? `
+          <form id="inlineGlucRangeForm" class="stack" style="background: var(--surface-muted); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px;">
+            <div class="summary-grid">
+              <div class="field">
+                <label for="inlineGlucMin">${escapeHtml(t('glucoseMinLabel'))}</label>
+                <input id="inlineGlucMin" type="number" min="1" max="5000" step="1" class="input" value="${escapeHtml(minT)}" required>
+              </div>
+              <div class="field">
+                <label for="inlineGlucMax">${escapeHtml(t('glucoseMaxLabel'))}</label>
+                <input id="inlineGlucMax" type="number" min="2" max="10000" step="1" class="input" value="${escapeHtml(maxT)}" required>
+              </div>
+            </div>
+            <div class="row-gap">
+              <button type="button" id="cancelGlucRangeBtn" class="btn btn-secondary btn-sm flex-1">${escapeHtml(t('cancel'))}</button>
+              <button type="submit" class="btn btn-primary btn-sm flex-1">${escapeHtml(t('saveRangeBtn'))}</button>
+            </div>
+          </form>
+        ` : ''}
         ${renderLineChartSVG(chartPoints, { unit: 'mg/L', bandMin: minT, bandMax: maxT, ariaLabel: t('glucoseChartTitle') })}
       </div>
 
@@ -1792,6 +1813,43 @@
         await Storage.saveRecord('measurements', { timestamp: ts, values, notes });
         showToast(t('savedToast'));
         await refreshData();
+      });
+    }
+
+    // Glucose target range inline editor
+    const toggleGlucRangeBtn = $('#toggleGlucRangeBtn');
+    if (toggleGlucRangeBtn) {
+      toggleGlucRangeBtn.addEventListener('click', () => {
+        state.editingGlucoseRange = !state.editingGlucoseRange;
+        render();
+      });
+    }
+
+    const cancelGlucRangeBtn = $('#cancelGlucRangeBtn');
+    if (cancelGlucRangeBtn) {
+      cancelGlucRangeBtn.addEventListener('click', () => {
+        state.editingGlucoseRange = false;
+        render();
+      });
+    }
+
+    const inlineGlucRangeForm = $('#inlineGlucRangeForm');
+    if (inlineGlucRangeForm) {
+      inlineGlucRangeForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const gMin = Number($('#inlineGlucMin').value);
+        const gMax = Number($('#inlineGlucMax').value);
+        if (!Number.isFinite(gMin) || !Number.isFinite(gMax) || gMin <= 0 || gMin >= gMax) {
+          showToast(t('rangeInvalid'));
+          return;
+        }
+        state.preferences = await Storage.savePreferences({
+          glucoseMin: gMin,
+          glucoseMax: gMax
+        });
+        state.editingGlucoseRange = false;
+        showToast(t('rangeSavedToast'));
+        render();
       });
     }
 

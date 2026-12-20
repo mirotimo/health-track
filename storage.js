@@ -386,8 +386,8 @@
     return {
       reminderDay: 1, // Monday
       reminderTime: '17:00',
-      glucoseMin: 700,
-      glucoseMax: 1000,
+      glucoseMin: 900,
+      glucoseMax: 1100,
       heightCm: 175,
       browserNotifEnabled: false,
       lastNotifiedKey: '',
